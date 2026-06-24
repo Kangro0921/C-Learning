@@ -1,0 +1,23 @@
+<Window x:Class="WpfAsyncWrongDemo.ChildWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="子窗口(单实例演示)" Height="320" Width="440"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="12">
+        <TextBlock x:Name="InstanceText" FontWeight="Bold" FontSize="16" Margin="0,0,0,8"/>
+        <TextBlock x:Name="StatusText" Margin="0,0,0,12"/>
+
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+            <Run Text="观察要点:" FontWeight="Bold"/>
+            <LineBreak/>
+            <Run Text="• 错误写法(每次 new):实例号递增 #1 #2 #3…,弹出一堆窗口"/>
+            <LineBreak/>
+            <Run Text="• 正确写法(单例):实例号不变,已存在则只激活"/>
+            <LineBreak/>
+            <Run Text="• Owner = this:主窗口最小化/关闭时,本窗口会联动"/>
+        </TextBlock>
+
+        <Button Content="隐藏自己(可被再次 Show,不触发关闭)" Click="OnHide"
+                Height="28" HorizontalAlignment="Left" Padding="12,0"/>
+    </StackPanel>
+</Window>

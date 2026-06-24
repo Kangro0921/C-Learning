@@ -9,6 +9,9 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
+    // 窗口管理演示:持有子窗口的引用(用于"单实例"写法)。
+    private ChildWindow? _childWindow;
+
     // 一个典型的异步方法：内部有 await，默认会捕获当前的 SynchronizationContext（UI 线程的上下文）。
     // 这正是后面几个错误写法会死锁的根源。
     private async Task<string> GetDataAsync()
@@ -67,6 +70,65 @@ public partial class MainWindow : Window
         string data = await GetDataAsync(); // ✅ UI 线程在等待期间不会被阻塞
         AppendLine(data);
         AppendLine("完成");
+    }
+
+    // ============================================================
+    // 窗口管理演示:Show() / Owner(对应 WinForms 的 Show(this))/ 单实例
+    // ============================================================
+
+    // ❌ 错误:每次点击都 new 一个新窗口并 Show() —— 连续点会弹出一堆窗口。
+    //         也没设 Owner,所以窗口层级、最小化/关闭都不与主窗口联动。
+    private void OnWrongMultipleWindows(object sender, RoutedEventArgs e)
+    {
+        AppendLine("[窗口-错误] new 一个新 ChildWindow 并 Show()（连续点会弹一堆）");
+        new ChildWindow().Show(); // ❌ 每次都新建,无单例,无 Owner
+    }
+
+    // ✅ 正确(方法A):字段持有单例 + 设置 Owner + 关闭后置空。
+    //   - Owner = this 等价于 WinForms 的 Show(this)
+    //   - 已存在则 Activate(),不重复弹
+    //   - Closed 时置空,否则关闭后再 Show 会抛 InvalidOperationException
+    private void OnCorrectSingleton(object sender, RoutedEventArgs e)
+    {
+        if (_childWindow != null)
+        {
+            AppendLine("[窗口-正确A] 已存在 → 仅激活,不重复弹出");
+            _childWindow.WindowState = WindowState.Normal; // 若被最小化,先恢复
+            _childWindow.Activate();                       // 提到最前并聚焦
+            _childWindow.MarkOpened();                     // 刷新"激活次数"显示
+            return;
+        }
+
+        AppendLine("[窗口-正确A] 首次创建 → 设 Owner=this(等价 Show(this))并 Show()");
+        _childWindow = new ChildWindow
+        {
+            Owner = this,                                              // ← 对应 WinForms 的 Show(this)
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        _childWindow.Closed += (_, _) => _childWindow = null;         // ★ 关键:关闭后置空
+        _childWindow.Show();
+    }
+
+    // ✅ 正确(方法B):不存字段,直接查 Application.Current.Windows 是否已有该类型窗口。
+    private void OnCorrectFindByWindows(object sender, RoutedEventArgs e)
+    {
+        var existing = Application.Current.Windows.OfType<ChildWindow>().FirstOrDefault();
+        if (existing != null)
+        {
+            AppendLine("[窗口-正确B] 已存在 → 仅激活");
+            existing.WindowState = WindowState.Normal;
+            existing.Activate();
+            existing.MarkOpened();
+            return;
+        }
+
+        AppendLine("[窗口-正确B] 未找到 → 新建并 Show()(同样设 Owner=this)");
+        var w = new ChildWindow
+        {
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        w.Show();
     }
 
     private void AppendLine(string text)
