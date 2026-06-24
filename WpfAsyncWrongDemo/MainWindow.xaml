@@ -1,0 +1,24 @@
+<Window x:Class="WpfAsyncWrongDemo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="同步调用异步方法的错误用法 Demo" Height="500" Width="640">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="点击下面的按钮触发各种错误写法（部分会让界面卡死/死锁）" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+        <Button Grid.Row="1" Content="错误1: .Result 导致死锁" Click="OnWrongResult" Margin="0,0,0,5" Height="28"/>
+        <Button Grid.Row="2" Content="错误2: .Wait() 导致死锁" Click="OnWrongWait" Margin="0,0,0,5" Height="28"/>
+        <Button Grid.Row="3" Content="错误3: .GetAwaiter().GetResult() 导致死锁" Click="OnWrongGetAwaiter" Margin="0,0,0,5" Height="28"/>
+        <Button Grid.Row="4" Content="正确写法: async/await (对照)" Click="OnCorrectAwait" Margin="0,0,0,10" Height="28"/>
+
+        <TextBox Grid.Row="5" x:Name="Output" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" FontFamily="Consolas"/>
+    </Grid>
+</Window>
